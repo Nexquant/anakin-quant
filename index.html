@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anakin AI - Piattaforma di Analisi Quantitativa Serie Temporali 10eLotto</title>
+    <meta name="description" content="L'Intelligenza Artificiale applicata all'analisi delle serie temporali stocastiche. Matrici di co-occorrenza COP, decadimento EWMA e compendio NSP Delta.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark: #07090e;
+            --card-bg: rgba(15, 23, 42, 0.8);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --primary: #38bdf8;
+            --primary-glow: rgba(56, 189, 248, 0.4);
+            --emerald: #34d399;
+            --gold: #fbbf24;
+            --purple: #a855f7;
+            --rose: #f43f5e;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* BACKGROUND GLOW EFFECTS */
+        .glow-blob {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.15) 0%, rgba(0,0,0,0) 70%);
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* NAVBAR */
+        header {
+            padding: 1.5rem 0;
+            border-bottom: 1px solid var(--border-color);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(7, 9, 14, 0.85);
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.3rem;
+            font-weight: 900;
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary), #0284c7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            font-weight: 900;
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-dim);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover { color: #fff; }
+
+        .btn-trial-nav {
+            background: linear-gradient(135deg, var(--primary), #0284c7);
+            color: #000;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 0.85rem;
+            text-decoration: none;
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        /* HERO SECTION */
+        .hero {
+            padding: 5rem 0 3.5rem 0;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 0.4rem 1.1rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero h1 {
+            font-size: 3.2rem;
+            font-weight: 900;
+            line-height: 1.2;
+            letter-spacing: -0.03em;
+            margin-bottom: 1.2rem;
+            background: linear-gradient(135deg, #ffffff 30%, var(--text-dim) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.15rem;
+            color: var(--text-dim);
+            max-width: 760px;
+            margin: 0 auto 2.2rem auto;
+        }
+
+        .hero-cta-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn-hero-primary {
+            background: linear-gradient(135deg, var(--gold), #d97706);
+            color: #000;
+            padding: 1.1rem 2.5rem;
+            border-radius: 12px;
+            font-weight: 900;
+            font-size: 1.05rem;
+            text-decoration: none;
+            box-shadow: 0 10px 30px rgba(251, 191, 36, 0.35);
+            transition: transform 0.2s;
+        }
+
+        .btn-hero-primary:hover { transform: translateY(-3px); }
+
+        .trust-note {
+            font-size: 0.85rem;
+            color: var(--emerald);
+            font-weight: 700;
+        }
+
+        /* FEATURES GRID */
+        .features {
+            padding: 4rem 0;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-title h2 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: #fff;
+            margin-bottom: 0.5rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.8rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            transition: border-color 0.2s;
+        }
+
+        .card:hover { border-color: var(--primary); }
+
+        .card-icon {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .card h3 {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 0.6rem;
+        }
+
+        .card p {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            line-height: 1.6;
+        }
+
+        /* PRICING SECTION */
+        .pricing {
+            padding: 4rem 0;
+        }
+
+        .pricing-card {
+            max-width: 600px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.08), rgba(15, 23, 42, 0.95));
+            border: 1px solid var(--gold);
+            border-radius: 20px;
+            padding: 3rem 2.5rem;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+        }
+
+        .price-badge {
+            background: rgba(251, 191, 36, 0.2);
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            padding: 0.3rem 0.9rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .price-num {
+            font-size: 3.2rem;
+            font-weight: 900;
+            color: var(--gold);
+            margin: 1rem 0 0.2rem 0;
+        }
+
+        .price-period {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-dim);
+        }
+
+        .subscription-terms {
+            margin-top: 1.5rem;
+            padding: 1rem 1.25rem;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: rgba(255,255,255,0.03);
+            font-size: 0.82rem;
+            line-height: 1.65;
+            color: var(--text-dim);
+            text-align: left;
+        }
+
+        .price-sub {
+            font-size: 0.9rem;
+            color: var(--emerald);
+            font-weight: 800;
+            margin-bottom: 2rem;
+        }
+
+        .checklist {
+            text-align: left;
+            margin-bottom: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            font-size: 0.92rem;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        /* FOOTER & DISCLAIMER */
+        footer {
+            padding: 3rem 0;
+            border-top: 1px solid var(--border-color);
+            margin-top: 3rem;
+            font-size: 0.82rem;
+            color: var(--text-dim);
+        }
+
+        .disclaimer-box {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.2rem; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glow-blob"></div>
+
+    <!-- NAVBAR -->
+    <header>
+        <div class="container nav-content">
+            <a href="#" class="logo">
+                <div class="logo-icon">⚡</div>
+                ANAKIN 4.0 QUANT
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="#features">Tecnologia</a></li>
+                <li><a href="#pricing">Tariffe & Prova</a></li>
+                <li><a href="#pricing">Abbonamento</a></li>
+            </ul>
+
+            <a href="#pricing" class="btn-trial-nav">Accedi all'App</a>
+        </div>
+    </header>
+
+    <!-- HERO SECTION (ADS LANDING FUNNEL) -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-badge">
+                🟢 LIVE DATA STREAMING FEED · 4.353 ESTRAZIONI IN DB
+            </div>
+
+            <h1>L'Intelligenza Artificiale Quantitativa per l'Analisi delle Serie Temporali 10eLotto</h1>
+
+            <p>
+                Infrastruttura di ricerca stocastica ad elevate prestazioni: decadimento esponenziale EWMA, matrice di co-occorrenza COP 90×90 ed oltre 300 regole analitiche NSP in tempo reale.
+            </p>
+
+            <div class="hero-cta-box">
+                <a href="#pricing" class="btn-hero-primary">
+                    🎁 Attiva Ora la Prova Gratuita di 3 Giorni con Carta (0 €)
+                </a>
+                <div class="trust-note">
+                    ✓ Zero addebiti per 72 ore · Disdetta in 1-Click dal tuo Profilo · Accesso Istantaneo
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES SHOWCASE -->
+    <section class="features" id="features">
+        <div class="container">
+            <div class="section-title">
+                <h2>Tecnologie Quantitative d'Elite</h2>
+                <p style="color: var(--text-dim);">Un'architettura analitica progettata per identificare strutture latenti nelle serie numeriche.</p>
+            </div>
+
+            <div class="grid-3">
+                <div class="card">
+                    <div class="card-icon">💻</div>
+                    <h3>Matrice COP 90x90</h3>
+                    <p>Tracciamento continuo di tutte le 4.005 coppie numeriche per calcolare l'attrazione spaziale e l'asimmetria stocastica tra estrazioni consecutive.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">📈</div>
+                    <h3>Decadimento EWMA</h3>
+                    <p>Medie mobili ponderate a decadimento esponenziale (λ = 0,94) per isolare le varianti statistiche recenti e ridurre il rumore remoto.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">⚡</div>
+                    <h3>Modulo NSP Delta</h3>
+                    <p>Integrazione completa del compendio di ricerca NSP: punteggio balistico PB, regole modulo 34 e selezioni di triple ad alto valore informativo.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PRICING & 3-DAY TRIAL -->
+    <section class="pricing" id="pricing">
+        <div class="container">
+            <div class="pricing-card">
+                <span class="price-badge">OFFERTA PROVA GRATUITA 3 GIORNI</span>
+                <div class="price-num">€ 29,99<span class="price-period">/mese</span></div>
+                <div class="price-sub">🎁 Prova gratuita di 3 giorni · nessun addebito per 72 ore</div>
+
+                <div class="checklist">
+                    <div class="checklist-item">🟢 <strong>Accesso Completo 24/7</strong> a tutte le previsioni analitiche</div>
+                    <div class="checklist-item">🟢 <strong>Live Stream Data Feed</strong> aggiornato ogni 5 minuti da LottoCED</div>
+                    <div class="checklist-item">🟢 <strong>Storico & Baseline</strong> con trasparenza totale sulle metriche</div>
+                    <div class="checklist-item">🟢 <strong>Disdetta Facile</strong> in 1 click dal proprio profilo personale</div>
+                    <div class="checklist-item">🟢 <strong>Supporto Tecnico Email Dedicato</strong> entro 24 ore lavorative</div>
+                </div>
+
+                <div class="subscription-terms">
+                    <strong style="color:#fff;">Condizioni dell'abbonamento</strong><br>
+                    La prova gratuita dura <strong>3 giorni</strong> e non prevede alcun addebito.
+                    Al termine, salvo disdetta, l'abbonamento prosegue a
+                    <strong>€ 29,99 al mese</strong> (IVA inclusa) con rinnovo automatico mensile,
+                    addebitato sul metodo di pagamento indicato. I pagamenti sono gestiti da Stripe.
+                    La disdetta è possibile <strong>in qualsiasi momento</strong> dall'area personale,
+                    con effetto dal periodo di fatturazione successivo e senza costi di uscita.
+                    Il servizio è fornito in forma digitale con accesso immediato.
+                </div>
+
+                <a href="#pricing" class="btn-hero-primary" style="display: block;">
+                    Attivazione in Apertura a Breve
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER & COMPLIANCE -->
+    <footer>
+        <div class="container">
+            <div class="disclaimer-box">
+                <strong style="color: #fff;">Avviso di Trasparenza e Normativa Italiana:</strong><br>
+                Anakin AI è un software per la sola analisi quantitativa e ricerca di serie temporali. Il sistema NON fornisce alcun servizio di gioco d'azzardo, non raccoglie scommesse e non suggerisce né incentiva giocate. Le estrazioni del 10eLotto sono generati da un HRNG ad eventi stocastici indipendenti. L'applicazione non offre alcuna garanzia di vincita né promesse commerciali di rendimento finanziario, operando in rigorosa conformità alle leggi italiane in materia di trasparenza e tutela del consumatore.
+            </div>
+
+            <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+                <div>© 2026 Anakin AI Quant Research Labs. Tutti i diritti riservati.</div>
+                <div>Servizio in fase di apertura. Recapiti di assistenza e dati societari in pubblicazione.</div>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
